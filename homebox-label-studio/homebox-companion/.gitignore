@@ -1,0 +1,53 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Logs
+logs/
+*.log
+
+# User data (contains secrets)
+data/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Frontend (SvelteKit)
+.svelte-kit/
+node_modules/
+frontend/build/
+
+# Server static files (populated at deploy time from frontend build)
+# These are copied from frontend/build during deployment
+server/static/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# OS files
+.DS_Store
+Thumbs.db
+homebox_api.json
+litellm_docs.txt
+litellm_relevant_docs.md
+all_models_capabilities.csv
+temp_test_expiry.py
+demo/DEPLOYMENT_GUIDE.md
+demo/README.md
+
+# Contributor analysis working files
+docs/contributor_analysis/**
+
+# Bundle analyzer output
+frontend/stats.html

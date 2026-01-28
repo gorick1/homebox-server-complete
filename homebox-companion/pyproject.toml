@@ -1,0 +1,143 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "homebox-companion"
+version = "2.3.0"
+description = "AI-powered companion app for Homebox - detect and catalog household items from photos"
+readme = "README.md"
+license = {text = "GPL-3.0-or-later"}
+requires-python = ">=3.12"
+keywords = ["homebox", "inventory", "ai", "vision", "openai", "home-inventory"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Web Environment",
+    "Framework :: FastAPI",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Home Automation",
+]
+dependencies = [
+    "litellm>=1.72.0",
+    "httpx>=0.27.0",
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "python-multipart>=0.0.17",
+    "loguru>=0.7.3",
+    "pillow>=10.0.0",
+    "pydantic-settings>=2.0.0",
+    "throttled-py>=1.3.0",
+    "mcp>=1.0.0",
+    "sse-starlette>=2.0.0",
+    "pyyaml>=6.0",
+]
+
+[project.urls]
+Repository = "https://github.com/Duelion/homebox-companion"
+Documentation = "https://github.com/Duelion/homebox-companion#readme"
+
+[project.scripts]
+homebox-companion = "server.app:run"
+
+[tool.setuptools.packages.find]
+where = ["src", "."]
+include = ["homebox_companion*", "server*"]
+
+[tool.setuptools.package-dir]
+"" = "src"
+"server" = "server"
+
+[dependency-groups]
+dev = [
+    "pyright>=1.1.408",
+    "pytest>=9.0.1",
+    "pytest-asyncio>=0.24.0",
+    "ruff>=0.14.7",
+    "ty>=0.0.5",
+    "vulture>=2.14",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = [
+    "E",
+    "F",
+    "W",
+    "B",
+    "UP",
+    "I",
+]
+ignore = [
+    "B008",  # FastAPI Depends() in function defaults is idiomatic
+]
+
+[tool.pytest.ini_options]
+# Default: run unit + integration tests (fast, reliable)
+# Exclude live tests (require real APIs and credentials)
+# Run live tests explicitly with: uv run pytest -m "live" or uv run pytest -m ""
+addopts = "-v -m 'not live' --strict-markers"
+markers = [
+    "unit: fast tests with no I/O or external dependencies",
+    "integration: tests with mocked external services or temp files",
+    "live: tests requiring real external services (OpenAI, Homebox demo)",
+]
+
+[tool.ty]
+# Ty type checker configuration
+# See: https://github.com/astral-sh/ty
+
+[tool.ty.rules]
+# Suppress false positives for intentional patterns:
+
+# FastAPI Depends() pattern: `param: Annotated[T, Depends(fn)] = None` is idiomatic
+# The None is never actually used - FastAPI's DI system injects the value
+invalid-parameter-default = "ignore"
+
+# Third-party library type stubs are sometimes incomplete or overly strict
+# CORSMiddleware and litellm.suppress_debug_info have stub issues
+invalid-assignment = "ignore"
+
+# Suppress unresolved-attribute for throttled-py's LimitResult which has dynamic attributes
+unresolved-attribute = "warn"
+
+[[tool.ty.overrides]]
+# Test files use dynamic dict access where ty can't infer the value type
+include = ["tests/**"]
+rules = { invalid-argument-type = "warn", invalid-parameter-default = "ignore" }
+
+[[tool.ty.overrides]]
+# Server has Starlette type stub issues (CORSMiddleware) and FastAPI DI patterns
+include = ["server/**"]
+rules = { invalid-argument-type = "warn", invalid-parameter-default = "ignore" }
+
+[[tool.ty.overrides]]
+# src has throttled-py type stub issues (MemoryStore Protocol mismatch)
+include = ["src/**"]
+rules = { invalid-argument-type = "warn" }
+
+[tool.vulture]
+# Find dead code with confidence threshold to reduce false positives
+min_confidence = 80
+paths = ["src/", "server/", "tests/"]
+exclude = ["*/.venv/*", "*/__pycache__/*"]
+# Ignore common patterns that may appear unused but are intentional:
+# - __version__: Package version metadata
+# - cleanup_*: Cleanup functions (may be called externally)
+# - pytestmark: Pytest test markers
+# - model_config: Pydantic v2 configuration
+# - *_typed: Typed wrapper methods (may be used by library consumers)
+ignore_names = [
+    "__version__",
+    "cleanup_*",
+    "pytestmark",
+    "model_config",
+    "*_typed",
+]
+

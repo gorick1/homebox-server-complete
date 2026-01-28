@@ -1,0 +1,557 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Base styles */
+@layer base {
+	html {
+		font-family: 'Inter', 'Outfit', system-ui, sans-serif;
+	}
+
+	body {
+		min-height: 100vh;
+		min-height: 100dvh;
+		/* Disable native pull-to-refresh on mobile Chrome */
+		overscroll-behavior-y: none;
+	}
+
+	/* iOS Safari double-tap fix: disable 300ms click delay on interactive elements.
+	   Without this, iOS Safari requires two taps on elements with hover states -
+	   first tap triggers hover, second tap triggers click. */
+	a,
+	button,
+	[role='button'] {
+		touch-action: manipulation;
+	}
+
+	/* Custom scrollbar */
+	::-webkit-scrollbar {
+		width: 6px;
+		height: 6px;
+	}
+
+	::-webkit-scrollbar-track {
+		background: transparent;
+	}
+
+	::-webkit-scrollbar-thumb {
+		background: rgba(255, 255, 255, 0.2);
+		border-radius: 3px;
+	}
+
+	::-webkit-scrollbar-thumb:hover {
+		background: rgba(255, 255, 255, 0.3);
+	}
+
+	/* Thin scrollbar variant for compact areas */
+	.scrollbar-thin {
+		scrollbar-width: thin;
+	}
+
+	.scrollbar-thin::-webkit-scrollbar {
+		width: 4px;
+		height: 4px;
+	}
+}
+
+/* Component utilities */
+@layer components {
+	/* Icon button - compact */
+	.btn-icon {
+		@apply rounded-lg p-2 text-neutral-400 transition-colors duration-150 hover:bg-neutral-800 hover:text-neutral-200 focus:outline-none focus:ring-2 focus:ring-primary-500/50 active:bg-neutral-700;
+	}
+
+	/* Input styles */
+	.input {
+		@apply w-full rounded-xl border border-neutral-700 bg-neutral-900 px-4 py-3 text-neutral-200 transition-all duration-150 placeholder:text-neutral-500 focus:border-primary-500 focus:bg-neutral-800 focus:outline-none focus:ring-2 focus:ring-primary-500/20 disabled:cursor-not-allowed disabled:border-neutral-800 disabled:bg-neutral-950 disabled:text-neutral-600;
+	}
+
+	/* Compact input variant for modals and dense UIs */
+	.input-sm {
+		@apply w-full rounded-lg border border-neutral-700 bg-neutral-900 px-3 py-2 text-sm text-neutral-200 transition-all duration-150 placeholder:text-neutral-500 focus:border-primary-500 focus:bg-neutral-800 focus:outline-none focus:ring-2 focus:ring-primary-500/20 disabled:cursor-not-allowed disabled:border-neutral-800 disabled:bg-neutral-950 disabled:text-neutral-600;
+	}
+
+	/* Input error state */
+	.input-error {
+		@apply border-error-500 focus:border-error-500 focus:ring-error-500/20;
+	}
+
+	/* Expandable input - base styles for use with expandable action */
+	.input-expandable {
+		@apply input;
+		resize: none;
+	}
+
+	/* Label styles */
+	.label {
+		@apply mb-2 block text-body-sm font-medium text-neutral-300;
+	}
+
+	/* Compact label for modals and dense UIs */
+	.label-sm {
+		@apply mb-1 block text-xs font-medium text-neutral-400;
+	}
+
+	/* Label chip / badge styles */
+	.label-chip {
+		@apply cursor-pointer rounded-lg border border-neutral-700 bg-neutral-900 px-3 py-1.5 text-sm text-neutral-300 transition-all duration-150 hover:border-neutral-600 hover:bg-neutral-800;
+	}
+
+	.label-chip-selected {
+		@apply rounded-lg border-2 border-primary-500 bg-primary-500/20 px-3 py-1.5 text-sm font-medium text-primary-300 shadow-sm ring-2 ring-primary-500/20;
+	}
+
+	/* Touch-target icon button */
+	.btn-icon-touch {
+		@apply flex min-h-touch min-w-touch items-center justify-center rounded-lg p-2 text-neutral-400 transition-all hover:bg-neutral-700 hover:text-neutral-100;
+	}
+
+	/* Card base styles - use for lightweight card-like containers without importing Card.svelte */
+	.card {
+		@apply rounded-xl border border-neutral-700 bg-neutral-900 p-4 shadow-sm;
+	}
+
+	.card-interactive {
+		@apply card cursor-pointer transition-all hover:border-neutral-600 hover:bg-neutral-800 hover:shadow-md active:scale-[0.99];
+	}
+
+	/* Selectable list item - used in picker modals for item/parent selection */
+	.selectable-item {
+		@apply flex w-full items-center gap-3 rounded-xl border border-neutral-700 bg-neutral-800 p-3 text-left transition-all hover:border-neutral-600;
+	}
+
+	.selectable-item-selected {
+		@apply border-primary-500/50 bg-primary-500/10;
+	}
+
+	/* Input with leading icon - adds left padding for icon placement */
+	.input-with-icon {
+		@apply input pl-10;
+	}
+
+	/* ==========================================================================
+	   Chat Styling - Edit these to adjust chat density/sizing
+	   ========================================================================== */
+
+	/* Chat bubble container */
+	.chat-bubble {
+		@apply break-words rounded-2xl px-3 py-2 text-body;
+	}
+
+	/* User message line height */
+	.chat-bubble-user {
+		@apply leading-snug;
+	}
+
+	/* Metadata row (timestamp, tokens) */
+	.chat-meta {
+		@apply mt-0.5 flex items-center gap-1.5 px-1.5 text-xs text-neutral-500;
+	}
+
+	/* Tool accordion section */
+	.chat-tools-section {
+		@apply mt-1.5 border-t border-white/10 pt-1.5;
+	}
+
+	.chat-tools-summary {
+		@apply flex cursor-pointer select-none items-center gap-1 text-xs text-neutral-400 hover:text-neutral-300;
+	}
+
+	.chat-tools-grid {
+		@apply mt-1.5 flex flex-wrap gap-1;
+	}
+
+	/* Tool/action badge */
+	.chat-tool-badge {
+		@apply inline-flex items-center gap-0.5 rounded-md border px-1.5 py-0.5 text-xs font-medium;
+	}
+
+	/* Approval badge button */
+	.chat-approval-badge {
+		@apply mt-1.5 flex w-full items-center gap-1.5 rounded-lg border px-2 py-1.5 text-left text-xs font-medium transition-all active:scale-[0.98];
+	}
+
+	/* ==========================================================================
+	   Markdown Content Styling (extracted from ChatMessage for reuse)
+	   ========================================================================== */
+	.markdown-content {
+		margin: 0;
+		line-height: 1.35;
+	}
+
+	.markdown-content ul,
+	.markdown-content ol {
+		margin: 0.25rem 0;
+		padding-left: 1.25rem;
+	}
+
+	.markdown-content ul {
+		list-style-type: disc;
+	}
+
+	.markdown-content ol {
+		list-style-type: decimal;
+	}
+
+	.markdown-content li {
+		margin: 0.125rem 0;
+	}
+
+	.markdown-content p {
+		margin: 0.25rem 0;
+	}
+
+	.markdown-content p:first-child {
+		margin-top: 0;
+	}
+
+	.markdown-content p:last-child {
+		margin-bottom: 0;
+	}
+
+	.markdown-content *:last-child {
+		margin-bottom: 0;
+	}
+
+	.markdown-content strong {
+		font-weight: 600;
+		@apply text-neutral-100;
+	}
+
+	.markdown-content em {
+		font-style: italic;
+	}
+
+	.markdown-content code {
+		@apply rounded bg-primary-500/10 px-1 py-0.5 font-mono text-[0.85em];
+	}
+
+	.markdown-content pre {
+		@apply my-1.5 overflow-x-auto rounded-lg bg-black/30 p-2;
+	}
+
+	.markdown-content pre code {
+		@apply bg-transparent p-0;
+	}
+
+	.markdown-content h1,
+	.markdown-content h2,
+	.markdown-content h3 {
+		@apply font-semibold text-neutral-100;
+		margin: 0.5rem 0 0.25rem;
+	}
+
+	.markdown-content h1 {
+		@apply text-h4;
+	}
+
+	.markdown-content h2 {
+		@apply text-body;
+	}
+
+	.markdown-content h3 {
+		@apply text-body-sm;
+	}
+
+	/* GFM Tables */
+	.markdown-content table {
+		@apply my-3 w-full border-collapse;
+	}
+
+	.markdown-content th,
+	.markdown-content td {
+		@apply border border-neutral-600 px-3 py-2 text-left;
+	}
+
+	.markdown-content th {
+		@apply bg-neutral-700/50 font-semibold text-neutral-100;
+	}
+
+	.markdown-content tr:nth-child(even) {
+		@apply bg-neutral-800/30;
+	}
+
+	/* GFM Task Lists */
+	.markdown-content input[type='checkbox'] {
+		@apply mr-2 accent-primary-500;
+	}
+
+	.markdown-content li:has(input[type='checkbox']) {
+		list-style: none;
+		margin-left: -1.25rem;
+	}
+
+	/* Links */
+	.markdown-content a {
+		@apply text-primary-400 underline transition-colors hover:text-primary-300;
+	}
+
+	/* Blockquotes */
+	.markdown-content blockquote {
+		@apply my-3 border-l-4 border-primary-500/50 pl-4 italic text-neutral-400;
+	}
+
+	/* Horizontal Rule */
+	.markdown-content hr {
+		@apply my-4 border-neutral-600;
+	}
+
+	/* Strikethrough */
+	.markdown-content del {
+		@apply text-neutral-500;
+	}
+}
+
+/* Animation utilities */
+@layer utilities {
+	.animate-in {
+		animation:
+			fadeIn 0.25s ease-out,
+			slideUp 0.25s ease-out;
+	}
+
+	/* Avoid double-animations: disable per-page animate-in when View Transitions are enabled */
+	.vt-enabled .animate-in {
+		animation: none !important;
+	}
+
+	/*
+	 * Note: View Transitions already block interaction during page transitions,
+	 * so we don't need additional pointer-events manipulation here.
+	 * The previous implementation was blocking button clicks on touch devices.
+	 */
+
+	.glass {
+		@apply bg-neutral-900/80 backdrop-blur-lg;
+	}
+
+	/* iOS safe area padding for bottom navigation */
+	.pb-safe {
+		padding-bottom: env(safe-area-inset-bottom, 0px);
+	}
+
+	/* iOS safe area padding for top status bar */
+	.pt-safe {
+		padding-top: env(safe-area-inset-top, 0px);
+	}
+
+	/* Position above bottom navigation with safe area */
+	.bottom-nav-offset {
+		/* Height of bottom nav (h-16 = 4rem) + iOS safe area */
+		bottom: calc(4rem + env(safe-area-inset-bottom, 0px));
+		/* Ensure proper stacking and prevent layout shifts on iOS Safari */
+		transform: translateZ(0);
+		-webkit-transform: translateZ(0);
+	}
+
+	/* On tablet/desktop, bottom nav is hidden so reset to bottom: 0 */
+	@screen md {
+		.bottom-nav-offset {
+			bottom: 0;
+		}
+	}
+
+	/* Skeleton loading animation */
+	.skeleton {
+		@apply animate-shimmer rounded bg-neutral-800;
+		background: linear-gradient(
+			90deg,
+			theme('colors.neutral.800') 25%,
+			theme('colors.neutral.700') 50%,
+			theme('colors.neutral.800') 75%
+		);
+		background-size: 200% 100%;
+	}
+
+	/* Checkmark draw animation for success pages */
+	.checkmark-draw {
+		stroke-dasharray: 50;
+		stroke-dashoffset: 50;
+		@apply animate-draw-check;
+	}
+
+	/* Success circle scale in */
+	.success-scale {
+		transform: scale(0);
+		@apply animate-scale-up;
+	}
+
+	/* Page container with bottom nav offset */
+	.page-content {
+		@apply animate-in pb-28;
+	}
+
+	/* Fixed bottom panel above nav */
+	.fixed-bottom-panel {
+		@apply bottom-nav-offset fixed left-0 right-0 z-40 border-t border-neutral-800 bg-neutral-950/95 backdrop-blur-lg;
+	}
+
+	/* Chat input container - adapts position for mobile virtual keyboard */
+	.chat-input-keyboard-aware {
+		@apply bottom-nav-offset fixed left-0 right-0 z-50 border-t border-neutral-800 bg-neutral-950/95 backdrop-blur-lg;
+		/* Ensure proper stacking and prevent layout shifts on iOS Safari */
+		transform: translateZ(0);
+		-webkit-transform: translateZ(0);
+		/* Smooth transition when keyboard opens/closes */
+		transition: bottom 0.15s ease-out;
+	}
+
+	/* Empty state container */
+	.empty-state {
+		@apply flex min-h-[35vh] flex-col items-center justify-center px-6 py-12 text-center;
+	}
+
+	/* Custom slider styling with larger thumbs for touch targets */
+	.slider-primary {
+		-webkit-appearance: none;
+		appearance: none;
+		background: transparent;
+	}
+
+	.slider-primary::-webkit-slider-runnable-track {
+		@apply h-2 w-full rounded bg-neutral-800;
+	}
+
+	.slider-primary::-webkit-slider-thumb {
+		-webkit-appearance: none;
+		appearance: none;
+		@apply -mt-[7px] h-[22px] w-[22px] cursor-pointer rounded-full bg-primary-500 shadow-md transition-all duration-fast;
+	}
+
+	.slider-primary::-webkit-slider-thumb:hover {
+		@apply scale-[1.15] shadow-primary-glow;
+	}
+
+	.slider-primary::-webkit-slider-thumb:active {
+		@apply scale-105;
+	}
+
+	.slider-primary::-moz-range-track {
+		@apply h-2 w-full rounded bg-neutral-800;
+	}
+
+	.slider-primary::-moz-range-thumb {
+		@apply h-[22px] w-[22px] cursor-pointer rounded-full border-0 bg-primary-500 shadow-md;
+	}
+
+	.slider-primary::-moz-range-thumb:hover {
+		@apply shadow-primary-glow;
+	}
+
+	.slider-primary:focus {
+		outline: none;
+	}
+
+	.slider-primary:focus::-webkit-slider-thumb {
+		@apply shadow-primary-ring;
+	}
+
+	.slider-primary:focus::-moz-range-thumb {
+		@apply shadow-primary-ring;
+	}
+
+	/* Animation delay utilities - for staggered entrance animations */
+	.delay-0 {
+		animation-delay: 0ms;
+	}
+
+	.delay-100 {
+		animation-delay: 100ms;
+	}
+
+	.delay-150 {
+		animation-delay: 150ms;
+	}
+
+	.delay-160 {
+		animation-delay: 160ms;
+	}
+
+	.delay-200 {
+		animation-delay: 200ms;
+	}
+
+	.delay-300 {
+		animation-delay: 300ms;
+	}
+
+	.delay-320 {
+		animation-delay: 320ms;
+	}
+
+	.delay-400 {
+		animation-delay: 400ms;
+	}
+
+	/* QR Scanner video - responsive square sizing */
+	.scanner-video {
+		width: min(90vw, 400px);
+		height: min(90vw, 400px);
+		object-fit: cover;
+	}
+}
+
+/* Keyframes now consolidated in tailwind.config.js:
+ * - fadeSlideIn -> animate-fade-slide-in
+ * - drawCheck -> animate-draw-check
+ * - scaleIn -> animate-scale-in (with opacity) / animate-scale-up (scale only)
+ */
+
+/* ==========================================================================
+   Page transitions (View Transitions API)
+   Progressive enhancement: only used by browsers that implement the API.
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+	::view-transition-old(root),
+	::view-transition-new(root) {
+		animation: none;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	::view-transition-old(root) {
+		animation: vt-fade-out 180ms ease-out both;
+	}
+
+	::view-transition-new(root) {
+		animation: vt-fade-in 180ms ease-out both;
+	}
+
+	/* Keep fixed UI elements stable during page transitions - no animation */
+	/* We hide the old snapshot entirely because backdrop-blur effects can't be 
+	   captured properly in View Transition snapshots, causing a "white flash" */
+	::view-transition-old(header),
+	::view-transition-old(bottom-nav) {
+		display: none;
+	}
+
+	::view-transition-new(header),
+	::view-transition-new(bottom-nav) {
+		animation: none;
+	}
+}
+
+@keyframes vt-fade-in {
+	from {
+		opacity: 0;
+		transform: translateY(6px);
+	}
+
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+@keyframes vt-fade-out {
+	from {
+		opacity: 1;
+		transform: translateY(0);
+	}
+
+	to {
+		opacity: 0;
+		transform: translateY(-6px);
+	}
+}

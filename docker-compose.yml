@@ -1,0 +1,123 @@
+version: '3.8'
+
+services:
+  homebox:
+    build:
+      context: ./homebox
+      dockerfile: Dockerfile
+    container_name: homebox
+    ports:
+      - "7745:7745"
+    environment:
+      - HBOX_LOG_LEVEL=info
+      - HBOX_STORAGE_DATA=/data
+      - HBOX_WEB_MAX_UPLOAD_SIZE=4096
+    volumes:
+      - homebox-data:/data
+    networks:
+      - homebox-net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:7745/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  companion:
+    build:
+      context: ./homebox-companion/server
+      dockerfile: ../Dockerfile
+    container_name: companion-api
+    ports:
+      - "5000:5000"
+    environment:
+      - PYTHONUNBUFFERED=1
+      - COMPANION_PORT=5000
+      - HOMEBOX_URL=http://homebox:7745
+      - CUPS_HOST=cups
+      - CUPS_PORT=631
+    volumes:
+      - companion-data:/app/data
+      - /var/run/cups:/var/run/cups:ro
+    networks:
+      - homebox-net
+    depends_on:
+      homebox:
+        condition: service_healthy
+    restart: unless-stopped
+
+  label-studio:
+    build:
+      context: ./homebox-label-studio
+      dockerfile: Dockerfile
+    container_name: label-studio-web
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_BASE=http://localhost:5000
+      - VITE_HOMEBOX_API=http://localhost:7745
+      - VITE_CUPS_HOST=localhost:631
+    volumes:
+      - label-studio-data:/app/data
+    networks:
+      - homebox-net
+    depends_on:
+      - companion
+    restart: unless-stopped
+
+  print-addon:
+    build:
+      context: ./homebox-print-addon
+      dockerfile: Dockerfile
+    container_name: print-addon
+    environment:
+      - PYTHONUNBUFFERED=1
+      - CUPS_HOST=cups
+      - CUPS_PORT=631
+      - HOMEBOX_URL=http://homebox:7745
+      - COMPANION_URL=http://companion:5000
+    volumes:
+      - homebox-print-addon-data:/app/data
+      - /dev/bus/usb:/dev/bus/usb
+      - /run/cups:/run/cups:ro
+    networks:
+      - homebox-net
+    depends_on:
+      - companion
+    restart: unless-stopped
+    # Uncomment for USB printer support
+    # devices:
+    #   - /dev/usb:/dev/usb
+
+  cups:
+    image: ghcr.io/gyara/docker-cups-airprint:latest
+    container_name: cups-server
+    ports:
+      - "631:631"
+    environment:
+      - CUPSADMIN=admin
+      - CUPSD_LISTEN_LOCALHOST=0
+    volumes:
+      - cups-data:/etc/cups
+      - /var/spool/cups:/var/spool/cups
+    networks:
+      - homebox-net
+    restart: unless-stopped
+    cap_add:
+      - SYS_ADMIN
+
+networks:
+  homebox-net:
+    driver: bridge
+
+volumes:
+  homebox-data:
+    driver: local
+  companion-data:
+    driver: local
+  label-studio-data:
+    driver: local
+  homebox-print-addon-data:
+    driver: local
+  cups-data:
+    driver: local

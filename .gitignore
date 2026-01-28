@@ -1,0 +1,76 @@
+# Docker Data Volumes - Don't commit runtime data
+homebox-data/
+companion-data/
+label-studio-data/
+caddy-data/
+homebox-print-addon-data/
+cups-data/
+homebox-companion-data/
+
+# Docker build artifacts
+.buildx-*
+*.tar
+*.tar.gz
+
+# Environment files with secrets
+.env
+.env.local
+.env.*.local
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+*.code-workspace
+
+# Node/Python dependencies
+node_modules/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.Python
+venv/
+env/
+ENV/
+
+# Build outputs
+dist/
+build/
+*.o
+*.a
+*.so
+
+# Logs
+*.log
+logs/
+npm-debug.log*
+
+# Temporary files
+.tmp/
+.cache/
+temp/
+
+# Git and version control
+.gitmodules
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Database files (except migrations)
+*.db
+*.sqlite
+*.sqlite3
+
+# Backup and archive files
+*.bak
+*.backup
+*.old
+
+# Keep these important files
+!.gitkeep
+!.dockerignore
